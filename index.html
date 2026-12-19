@@ -169,7 +169,7 @@ body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
 .tribute .tdiya .dg{transform-origin:5px 3px;animation:glow 1.6s ease-in-out infinite alternate}
 .tribute .tframe{animation:framepulse 4s ease-in-out infinite alternate}
 @keyframes framepulse{from{box-shadow:0 0 0 3px #d4a017,0 0 0 7px #7d1414,0 0 18px 4px rgb(255 200 80/.25)}to{box-shadow:0 0 0 3px #e9c46a,0 0 0 7px #7d1414,0 0 30px 10px rgb(255 200 80/.45)}}
-.tribute .tslide .bgblur{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(22px) brightness(.55);transform:scale(1.08)}
+.tribute .tslide .bgblur{position:absolute;inset:-70px;background-size:cover;background-position:center;filter:blur(22px) brightness(.55);transform:scale(1.08)}
 .tribute .tslide img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
 .tribute .tcap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgb(0 0 0/.62));color:#fff6df;font:500 15px/1.35 var(--sans);text-align:center}
 .tribute .thead{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font:700 clamp(19px,2.4vw,24px)/1.2 var(--serif);color:var(--ink);text-align:center}
@@ -180,6 +180,11 @@ body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
 .tribute .tdots button[aria-current=true]{background:#b8860b;width:22px;border-radius:5px}
 @media (max-width:600px){.tribute{margin-top:10px;padding:0 12px}.tribute .tframe{height:62vh;border-radius:16px}.tribute .tcap{font-size:14px}.tribute .tdiya{width:42px;height:42px;bottom:6px}}
 @media (prefers-reduced-motion:reduce){.tribute .tslide{transition:none}.tribute .tslide.on img,.tribute .tpetals,.tribute .tshine,.tribute .tframe,.tribute .tdiya *{animation:none!important}.tribute .tpetals{display:none}}
+/* On a tribute day the calendar folds away under one button, leaving the page to the photos */
+.foldbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 4px;padding:13px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 16px/1.2 var(--sans);cursor:pointer}
+.foldbtn svg{width:18px;height:18px;transition:transform .2s}
+.foldbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#calendarView.folded #calBody{display:none}
 .talambralu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .talambralu i{position:absolute;top:-10px;width:5px;height:3px;border-radius:50%;background:#f4c430;box-shadow:0 0 2px rgb(255 200 60/.6);animation:shower linear infinite;opacity:.9}
 @keyframes shower{from{transform:translateY(-10px) rotate(0)}to{transform:translateY(360px) rotate(540deg)}}
@@ -492,6 +497,7 @@ body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
@@ -529,6 +535,8 @@ body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 <section class="tribute" id="tribute" hidden aria-roledescription="carousel"></section>
 
 <main id="calendarView" class="wrap">
+  <button class="foldbtn" id="foldBtn" hidden aria-expanded="false" aria-controls="calBody"></button>
+  <div id="calBody">
   <div class="toolbar" role="search">
     <div class="row">
       <label class="search"><span class="sr">Search names and nicknames</span>
@@ -557,6 +565,7 @@ body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   </div>
   <div id="banner"></div>
   <div id="content" aria-live="polite"></div>
+  </div>
   <footer class="launch" id="launch" hidden></footer>
 </main>
 
@@ -1370,7 +1379,22 @@ function renderTribute(feat, ev) {
   const box = $("#tribute");
   const photos = feat && Array.isArray(feat.photos) ? feat.photos.filter((p) => p && p.src) : [];
   clearInterval(tributeTimer); tributeTimer = null;
-  if (!photos.length || !$("#manageView").hidden) { box.hidden = true; box.innerHTML = ""; return; }
+  const fb = $("#foldBtn");
+  if (!photos.length || !$("#manageView").hidden) {
+    box.hidden = true; box.innerHTML = ""; delete box.dataset.key;
+    fb.hidden = true; $("#calendarView").classList.remove("folded"); return;
+  }
+  // Fold the month list away on this day (once per page load); a tap brings it back.
+  if (fb.hidden) {
+    fb.hidden = false;
+    const setFold = (folded) => {
+      $("#calendarView").classList.toggle("folded", folded);
+      fb.setAttribute("aria-expanded", String(!folded));
+      fb.innerHTML = `${folded ? "Show" : "Hide"} this month’s celebrations ${ico("chev")}`;
+    };
+    setFold(true);
+    fb.onclick = () => setFold(!$("#calendarView").classList.contains("folded"));
+  }
   const key = ev.id + ":" + photos.length;
   if (box.dataset.key !== key) {
     box.dataset.key = key;
