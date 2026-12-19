@@ -141,18 +141,18 @@ body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
 /* Photo tribute on a featured person's day: a large slideshow under the header */
 .tribute{max-width:1100px;margin:14px auto 4px;padding:0 var(--pad,20px)}
 .tribute .tframe{position:relative;border-radius:22px;overflow:hidden;background:#1d1610;box-shadow:0 0 0 3px #d4a017,0 0 0 7px #7d1414,var(--shadow);height:min(72vh,720px)}
-.tribute .tslide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.4s ease;overflow:hidden}
+.tribute .tslide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s ease;overflow:hidden}
 .tribute .tslide.on{opacity:1}
 /* gentle Ken Burns: each photo slowly zooms and drifts while it is shown */
 .tribute .tslide img:not(.bgblur){transform-origin:50% 50%}
-.tribute .tslide.on.kb0 img:not(.bgblur){animation:kb0 6.5s ease-out both}
-.tribute .tslide.on.kb1 img:not(.bgblur){animation:kb1 6.5s ease-out both}
-.tribute .tslide.on.kb2 img:not(.bgblur){animation:kb2 6.5s ease-out both}
-.tribute .tslide.on.kb3 img:not(.bgblur){animation:kb3 6.5s ease-out both}
-@keyframes kb0{from{transform:scale(1)}to{transform:scale(1.09)}}
-@keyframes kb1{from{transform:scale(1.08) translate(2%,1%)}to{transform:scale(1.02) translate(-1%,0)}}
-@keyframes kb2{from{transform:scale(1.02) translate(-2%,0)}to{transform:scale(1.1) translate(1.5%,-1%)}}
-@keyframes kb3{from{transform:scale(1.1) translateY(2%)}to{transform:scale(1.03) translateY(-1%)}}
+.tribute .tslide.on.kb0 img:not(.bgblur){animation:kb0 4.2s linear both}
+.tribute .tslide.on.kb1 img:not(.bgblur){animation:kb1 4.2s linear both}
+.tribute .tslide.on.kb2 img:not(.bgblur){animation:kb2 4.2s linear both}
+.tribute .tslide.on.kb3 img:not(.bgblur){animation:kb3 4.2s linear both}
+@keyframes kb0{from{transform:scale(1.02) translate(-3%,0)}to{transform:scale(1.1) translate(3%,-1%)}}
+@keyframes kb1{from{transform:scale(1.1) translate(3%,1%)}to{transform:scale(1.03) translate(-3%,0)}}
+@keyframes kb2{from{transform:scale(1.04) translate(0,3%)}to{transform:scale(1.1) translate(-2%,-2%)}}
+@keyframes kb3{from{transform:scale(1.1) translate(-2%,-2%)}to{transform:scale(1.03) translate(2%,2%)}}}
 /* marigold and jasmine petals drifting down over the frame */
 .tribute .tpetals{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .tribute .tpetals i{position:absolute;top:-16px;width:11px;height:7px;border-radius:60% 40% 60% 40%;animation:petal linear infinite;opacity:.9}
@@ -160,7 +160,7 @@ body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
 @keyframes petal{0%{transform:translate(0,-10px) rotate(0)}25%{transform:translate(14px,25vh) rotate(120deg)}50%{transform:translate(-10px,45vh) rotate(220deg)}75%{transform:translate(12px,62vh) rotate(320deg)}100%{transform:translate(-6px,80vh) rotate(420deg);opacity:.2}}
 /* a soft golden light sweeps across each new photo */
 .tribute .tshine{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent 35%,rgb(255 226 150/.28) 50%,transparent 65%);transform:translateX(-120%)}
-.tribute .tshine.go{animation:shine 1.8s ease-out .3s both}
+.tribute .tshine.go{animation:shine 1.3s ease-out .2s both}
 @keyframes shine{to{transform:translateX(120%)}}
 /* lit diyas at the bottom corners */
 .tribute .tdiya{position:absolute;bottom:8px;width:54px;height:54px;z-index:3;filter:drop-shadow(0 0 8px rgb(255 190 80/.8))}
