@@ -1407,7 +1407,6 @@ function renderTribute(feat, ev) {
           ${p.caption ? `<figcaption class="tcap">${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}
         <div class="tpetals" aria-hidden="true">${Array.from({ length: 18 }, (_, k) => `<i class="p${k % 3}" style="left:${(3 + (k * 53) % 94)}%;animation-duration:${(9 + (k * 7) % 8)}s;animation-delay:-${(k * 1.7).toFixed(1)}s"></i>`).join("")}</div>
         <div class="tshine" aria-hidden="true"></div>
-        <svg class="tdiya l" viewBox="-6 -5 22 22" aria-hidden="true"><use href="#i-diya"/></svg><svg class="tdiya r" viewBox="-6 -5 22 22" aria-hidden="true"><use href="#i-diya"/></svg>
       </div>
       ${photos.length > 1 ? `<p class="tcount"><span>1</span> / ${photos.length}</p>` : ""}`;
     box.dataset.i = "0";
