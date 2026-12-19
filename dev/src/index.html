@@ -138,6 +138,24 @@ body[data-look=pelli] .hero{padding-bottom:46px}
 body[data-look=pelli] .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;z-index:1;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='22'%3E%3Crect width='24' height='22' fill='%235c0d0d'/%3E%3Crect y='2' width='24' height='2' fill='%23d4a017'/%3E%3Crect y='19' width='24' height='1.5' fill='%23d4a017'/%3E%3Cpath d='M0 18L6 8 12 18ZM12 18L18 8 24 18Z' fill='%23d4a017'/%3E%3Cpath d='M3 18L6 13 9 18ZM15 18L18 13 21 18Z' fill='%235c0d0d'/%3E%3Ccircle cx='6' cy='6' r='1.2' fill='%23f4d27a'/%3E%3Ccircle cx='18' cy='6' r='1.2' fill='%23f4d27a'/%3E%3C/svg%3E") repeat-x;background-size:24px 22px}
 body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
+/* Photo tribute on a featured person's day: a large slideshow under the header */
+.tribute{max-width:1100px;margin:14px auto 4px;padding:0 var(--pad,20px)}
+.tribute .tframe{position:relative;border-radius:22px;overflow:hidden;background:#1d1610;box-shadow:0 0 0 3px #d4a017,0 0 0 7px #7d1414,var(--shadow);height:min(72vh,720px)}
+.tribute .tslide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.tribute .tslide.on{opacity:1}
+.tribute .tslide .bgblur{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(22px) brightness(.55);transform:scale(1.08)}
+.tribute .tslide img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+.tribute .tcap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgb(0 0 0/.62));color:#fff6df;font:500 15px/1.35 var(--sans);text-align:center}
+.tribute .thead{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font:700 clamp(19px,2.4vw,24px)/1.2 var(--serif);color:var(--ink);text-align:center}
+.tribute .thead svg{width:18px;height:26px}
+.tribute .tnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgb(0 0 0/.35);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.tribute .tnav.prev{left:10px}.tribute .tnav.next{right:10px}
+.tribute .tnav svg{width:20px;height:20px}
+.tribute .tdots{display:flex;justify-content:center;gap:7px;margin:12px 0 2px;flex-wrap:wrap}
+.tribute .tdots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.tribute .tdots button[aria-current=true]{background:#b8860b;width:22px;border-radius:5px}
+@media (max-width:600px){.tribute{margin-top:10px;padding:0 12px}.tribute .tframe{height:62vh;border-radius:16px}.tribute .tnav{width:36px;height:36px}.tribute .tcap{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.tribute .tslide{transition:none}}
 .talambralu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .talambralu i{position:absolute;top:-10px;width:5px;height:3px;border-radius:50%;background:#f4c430;box-shadow:0 0 2px rgb(255 200 60/.6);animation:shower linear infinite;opacity:.9}
 @keyframes shower{from{transform:translateY(-10px) rotate(0)}to{transform:translateY(360px) rotate(540deg)}}
@@ -483,6 +501,7 @@ body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <div class="wrap" id="heroInner"><p>Loading celebrations…</p></div>
 </section>
 <div class="garland-wrap" id="garlandWrap"><svg class="garland" id="garland" aria-hidden="true"></svg></div>
+<section class="tribute" id="tribute" hidden aria-roledescription="carousel"></section>
 
 <main id="calendarView" class="wrap">
   <div class="toolbar" role="search">
@@ -696,6 +715,46 @@ function drawMotif(look) {
 }
 // Pelli mandapam: banana-tree pillars, gold arch with red canopy and mango-leaf thoranam,
 // jasmine strings, and a kalasham with coconut at the centre, talambralu scattered around.
+// Photo tribute: shown only on a featured person's own day, when photos are listed in personMetadata.
+let tributeTimer = null;
+function renderTribute(feat, ev) {
+  const box = $("#tribute");
+  const photos = feat && Array.isArray(feat.photos) ? feat.photos.filter((p) => p && p.src) : [];
+  clearInterval(tributeTimer); tributeTimer = null;
+  if (!photos.length || !$("#manageView").hidden) { box.hidden = true; box.innerHTML = ""; return; }
+  const key = ev.id + ":" + photos.length;
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.setAttribute("aria-label", `Photos of ${R.displayName(ev)}`);
+    box.innerHTML = `<p class="thead"><svg aria-hidden="true"><use href="#i-flame"/></svg>${esc(feat.photoTitle || ("Remembering " + R.displayName(ev)))}</p>
+      <div class="tframe">
+        ${photos.map((p, i) => `<figure class="tslide ${i === 0 ? "on" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${photos.length}">
+          <div class="bgblur" style="background-image:url('${esc(p.src)}')"></div>
+          <img src="${esc(p.src)}" alt="${esc(p.alt || p.caption || R.displayName(ev))}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async">
+          ${p.caption ? `<figcaption class="tcap">${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}
+        ${photos.length > 1 ? `<button class="tnav prev" data-t="-1" aria-label="Previous photo">${ico("left")}</button><button class="tnav next" data-t="1" aria-label="Next photo">${ico("right")}</button>` : ""}
+      </div>
+      ${photos.length > 1 ? `<div class="tdots">${photos.map((_, i) => `<button data-ti="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}`;
+    box.dataset.i = "0";
+    let x0 = null;
+    box.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
+    box.ontouchend = (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { showSlide(+box.dataset.i + (dx < 0 ? 1 : -1)); restart(); } };
+    box.onclick = (e) => {
+      const b = e.target.closest("[data-t],[data-ti]"); if (!b) return;
+      showSlide(b.dataset.ti != null ? +b.dataset.ti : +box.dataset.i + +b.dataset.t); restart();
+    };
+  }
+  box.hidden = false;
+  function showSlide(i) {
+    const slides = box.querySelectorAll(".tslide"), n = slides.length;
+    i = ((i % n) + n) % n; box.dataset.i = String(i);
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    box.querySelectorAll(".tdots button").forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+  }
+  function restart() { clearInterval(tributeTimer); if (photos.length > 1) tributeTimer = setInterval(() => { if (!document.hidden) showSlide(+box.dataset.i + 1); }, (feat.photoSeconds || 6) * 1000); }
+  restart();
+}
+
 // Talambralu: a gentle shower of turmeric rice over the top space on a wedding day.
 function showerTalambralu(on) {
   let box = $("#hero .talambralu");
@@ -793,6 +852,7 @@ function renderHero() {
   if (look !== S.look) { S.look = look; if (look) document.body.dataset.look = look; else delete document.body.dataset.look; drawMotif(look); drawGarland(); showerTalambralu(look === "pelli"); }
   // The founder's birthday gets its own title and line ("Sampath Anna's Birthday").
   const feat = events.length === 1 ? R.featuredFor(first) : null;
+  renderTribute(next.days === 0 && feat ? feat : null, first);
   const calHTML = `<div class="calpage ${events.every((e) => e.type === "birthday") ? "bd" : ""}" aria-hidden="true">
       <div class="mo">${R.MONTHS[first.month - 1]}</div>
       <div class="dn">${first.day}</div>
@@ -1031,6 +1091,7 @@ function route() {
   $("#calendarView").hidden = !cal;
   $("#manageView").hidden = !manage;
   $("#hero").hidden = !cal; $("#garlandWrap").hidden = !cal;
+  if (!cal) { $("#tribute").hidden = true; clearInterval(tributeTimer); }
   if (!cal) { delete document.body.dataset.look; S.look = null; $("#minibar").classList.remove("show"); }
   $("#tabCal").toggleAttribute("aria-current", !manage); if (!manage) $("#tabCal").setAttribute("aria-current", "page");
   $("#tabManage").toggleAttribute("aria-current", manage); if (manage) $("#tabManage").setAttribute("aria-current", "page");

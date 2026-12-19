@@ -34,5 +34,12 @@ fs.writeFileSync(path.join(OUT, "site.webmanifest"), JSON.stringify({
   ],
 }, null, 2) + "\n");
 const pub = path.join(__dirname, "src", "public");
-if (fs.existsSync(pub)) for (const f of fs.readdirSync(pub)) fs.copyFileSync(path.join(pub, f), path.join(OUT, f));
+// Copy static files (icons, og image, photos/…) to the site root, folders included.
+const copyTree = (from, to) => {
+  for (const f of fs.readdirSync(from, { withFileTypes: true })) {
+    const a = path.join(from, f.name), b = path.join(to, f.name);
+    if (f.isDirectory()) { fs.mkdirSync(b, { recursive: true }); copyTree(a, b); } else fs.copyFileSync(a, b);
+  }
+};
+if (fs.existsSync(pub)) copyTree(pub, OUT);
 console.log("Built index.html (" + Math.round(html.length / 1024) + " KB) for " + site.domain);
