@@ -141,22 +141,45 @@ body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
 /* Photo tribute on a featured person's day: a large slideshow under the header */
 .tribute{max-width:1100px;margin:14px auto 4px;padding:0 var(--pad,20px)}
 .tribute .tframe{position:relative;border-radius:22px;overflow:hidden;background:#1d1610;box-shadow:0 0 0 3px #d4a017,0 0 0 7px #7d1414,var(--shadow);height:min(72vh,720px)}
-.tribute .tslide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.tribute .tslide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;overflow:hidden}
 .tribute .tslide.on{opacity:1}
+/* gentle Ken Burns: each photo slowly zooms and drifts while it is shown */
+.tribute .tslide img{transform-origin:50% 50%}
+.tribute .tslide.on.kb0 img{animation:kb0 6.5s ease-out both}
+.tribute .tslide.on.kb1 img{animation:kb1 6.5s ease-out both}
+.tribute .tslide.on.kb2 img{animation:kb2 6.5s ease-out both}
+.tribute .tslide.on.kb3 img{animation:kb3 6.5s ease-out both}
+@keyframes kb0{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes kb1{from{transform:scale(1.08) translate(2%,1%)}to{transform:scale(1.02) translate(-1%,0)}}
+@keyframes kb2{from{transform:scale(1.02) translate(-2%,0)}to{transform:scale(1.1) translate(1.5%,-1%)}}
+@keyframes kb3{from{transform:scale(1.1) translateY(2%)}to{transform:scale(1.03) translateY(-1%)}}
+/* marigold and jasmine petals drifting down over the frame */
+.tribute .tpetals{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.tribute .tpetals i{position:absolute;top:-16px;width:11px;height:7px;border-radius:60% 40% 60% 40%;animation:petal linear infinite;opacity:.9}
+.tribute .tpetals i.p0{background:#f08a00}.tribute .tpetals i.p1{background:#f4c430}.tribute .tpetals i.p2{background:#fffaf0;width:8px;height:8px;border-radius:50% 50% 50% 0}
+@keyframes petal{0%{transform:translate(0,-10px) rotate(0)}25%{transform:translate(14px,25vh) rotate(120deg)}50%{transform:translate(-10px,45vh) rotate(220deg)}75%{transform:translate(12px,62vh) rotate(320deg)}100%{transform:translate(-6px,80vh) rotate(420deg);opacity:.2}}
+/* a soft golden light sweeps across each new photo */
+.tribute .tshine{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent 35%,rgb(255 226 150/.28) 50%,transparent 65%);transform:translateX(-120%)}
+.tribute .tshine.go{animation:shine 1.8s ease-out .3s both}
+@keyframes shine{to{transform:translateX(120%)}}
+/* lit diyas at the bottom corners */
+.tribute .tdiya{position:absolute;bottom:8px;width:54px;height:54px;z-index:3;filter:drop-shadow(0 0 8px rgb(255 190 80/.8))}
+.tribute .tdiya.l{left:10px}.tribute .tdiya.r{right:10px;transform:scaleX(-1)}
+.tribute .tdiya .df{transform-origin:5px 5px;animation:flick 2.2s ease-in-out infinite}
+.tribute .tdiya .dg{transform-origin:5px 3px;animation:glow 1.6s ease-in-out infinite alternate}
+.tribute .tframe{animation:framepulse 4s ease-in-out infinite alternate}
+@keyframes framepulse{from{box-shadow:0 0 0 3px #d4a017,0 0 0 7px #7d1414,0 0 18px 4px rgb(255 200 80/.25)}to{box-shadow:0 0 0 3px #e9c46a,0 0 0 7px #7d1414,0 0 30px 10px rgb(255 200 80/.45)}}
 .tribute .tslide .bgblur{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(22px) brightness(.55);transform:scale(1.08)}
 .tribute .tslide img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
 .tribute .tcap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgb(0 0 0/.62));color:#fff6df;font:500 15px/1.35 var(--sans);text-align:center}
 .tribute .thead{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font:700 clamp(19px,2.4vw,24px)/1.2 var(--serif);color:var(--ink);text-align:center}
 .tribute .thead svg{width:18px;height:26px}
-.tribute .tnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgb(0 0 0/.35);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
-.tribute .tnav.prev{left:10px}.tribute .tnav.next{right:10px}
-.tribute .tnav svg{width:20px;height:20px}
 .tribute .tcount{text-align:center;margin:10px 0 0;color:var(--muted);font:600 14px/1 var(--sans);letter-spacing:.04em}
 .tribute .tdots{display:flex;justify-content:center;gap:7px;margin:12px 0 2px;flex-wrap:wrap}
 .tribute .tdots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
 .tribute .tdots button[aria-current=true]{background:#b8860b;width:22px;border-radius:5px}
-@media (max-width:600px){.tribute{margin-top:10px;padding:0 12px}.tribute .tframe{height:62vh;border-radius:16px}.tribute .tnav{width:36px;height:36px}.tribute .tcap{font-size:14px}}
-@media (prefers-reduced-motion:reduce){.tribute .tslide{transition:none}}
+@media (max-width:600px){.tribute{margin-top:10px;padding:0 12px}.tribute .tframe{height:62vh;border-radius:16px}.tribute .tcap{font-size:14px}.tribute .tdiya{width:42px;height:42px;bottom:6px}}
+@media (prefers-reduced-motion:reduce){.tribute .tslide{transition:none}.tribute .tslide.on img,.tribute .tpetals,.tribute .tshine,.tribute .tframe,.tribute .tdiya *{animation:none!important}.tribute .tpetals{display:none}}
 .talambralu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .talambralu i{position:absolute;top:-10px;width:5px;height:3px;border-radius:50%;background:#f4c430;box-shadow:0 0 2px rgb(255 200 60/.6);animation:shower linear infinite;opacity:.9}
 @keyframes shower{from{transform:translateY(-10px) rotate(0)}to{transform:translateY(360px) rotate(540deg)}}
@@ -479,6 +502,7 @@ body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <symbol id="i-strand" viewBox="0 0 10 40"><g fill="#fffdf5" stroke="#c9b98a" stroke-width=".7"><ellipse cx="5" cy="5" rx="3" ry="2.2"/><ellipse cx="5" cy="11" rx="3" ry="2.2"/><ellipse cx="5" cy="17" rx="3" ry="2.2"/><ellipse cx="5" cy="23" rx="3" ry="2.2"/></g><circle cx="5" cy="31" r="4" fill="#f27b21"/><circle cx="5" cy="31" r="1.6" fill="#ffd27a"/></symbol>
   <symbol id="i-lantern" viewBox="0 0 20 40"><path d="M10 0v6" stroke="#d4af37" stroke-width="1.4"/><path d="M6 6h8l2 4H4Z" fill="#d4af37"/><path d="M4 10h12l-1 14H5Z" fill="#f3d27a" stroke="#b8902a" stroke-width="1"/><path d="M8 12h4v10H8Z" fill="#fff4c2"/><path d="M5 24h10l-5 7Z" fill="#d4af37"/><circle cx="10" cy="34" r="1.6" fill="#d4af37"/></symbol>
   <symbol id="i-star8" viewBox="-10 -10 20 20"><path d="M0-9 2.6-6.3 6.4-6.4 6.3-2.6 9 0 6.3 2.6 6.4 6.4 2.6 6.3 0 9-2.6 6.3-6.4 6.4-6.3 2.6-9 0-6.3-2.6-6.4-6.4-2.6-6.3Z" fill="#d4af37"/></symbol>
+  <symbol id="i-diya" viewBox="-6 -5 22 22"><circle class="dg" cx="5" cy="3" r="8" fill="#ffd27a" opacity=".45"/><g class="df"><path d="M5 -3C6.3 -.5 8 1.4 8 3.6A3 3 0 0 1 2 3.6C2 1.4 3.7 -.5 5 -3Z" fill="#ff7a12"/><path d="M5 .3C6 1.6 6.3 2.6 6.3 3.6A1.3 1.3 0 0 1 3.7 3.6C3.7 2.6 4 1.6 5 .3Z" fill="#fff1c2"/></g><path d="M-3 7H13C12 11.5 9 13.5 5 13.5S-2 11.5-3 7Z" fill="#a8683a"/><path d="M-3 7H13" stroke="#7d4a26" stroke-width="1.2" stroke-linecap="round"/><path d="M13 7 15.5 5" stroke="#a8683a" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-flame" viewBox="0 0 10 14"><path d="M5 0C8 4 9 7.5 9 9.6A4 4 0 0 1 1 9.6C1 7.5 2 4 5 0Z" fill="#d9480f" stroke="none"/><path d="M5 5.6C6.4 7.4 6.6 8.7 6.6 9.7A1.6 1.6 0 0 1 3.4 9.7C3.4 8.7 3.6 7.4 5 5.6Z" fill="#ffd27a" stroke="none"/></symbol>
   <symbol id="i-tangedu" viewBox="-10 -10 20 20"><g fill="#f4c430"><ellipse rx="3.4" ry="6" transform="translate(0 -4)"/><ellipse rx="3.4" ry="6" transform="rotate(72) translate(0 -4)"/><ellipse rx="3.4" ry="6" transform="rotate(144) translate(0 -4)"/><ellipse rx="3.4" ry="6" transform="rotate(216) translate(0 -4)"/><ellipse rx="3.4" ry="6" transform="rotate(288) translate(0 -4)"/></g><circle r="2.6" fill="#c98a00"/></symbol>
   <symbol id="i-rose" viewBox="-10 -10 20 20"><circle r="8.5" fill="#b3122e"/><path d="M0-6a6 6 0 1 1-5 3M0-3a3 3 0 1 1-2.6 1.6" fill="none" stroke="#e8455c" stroke-width="1.4"/><circle r="1.6" fill="#7d0a1d"/></symbol>
@@ -1353,32 +1377,27 @@ function renderTribute(feat, ev) {
     box.setAttribute("aria-label", `Photos of ${R.displayName(ev)}`);
     box.innerHTML = `<p class="thead"><svg aria-hidden="true"><use href="#i-flame"/></svg>${esc(feat.photoTitle || ("Remembering " + R.displayName(ev)))}</p>
       <div class="tframe">
-        ${photos.map((p, i) => `<figure class="tslide ${i === 0 ? "on" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${photos.length}">
+        ${photos.map((p, i) => `<figure class="tslide kb${i % 4} ${i === 0 ? "on" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${photos.length}">
           <div class="bgblur" style="background-image:url('${esc(p.src)}')"></div>
           <img src="${esc(p.src)}" alt="${esc(p.alt || p.caption || R.displayName(ev))}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async">
           ${p.caption ? `<figcaption class="tcap">${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}
-        ${photos.length > 1 ? `<button class="tnav prev" data-t="-1" aria-label="Previous photo">${ico("left")}</button><button class="tnav next" data-t="1" aria-label="Next photo">${ico("right")}</button>` : ""}
+        <div class="tpetals" aria-hidden="true">${Array.from({ length: 18 }, (_, k) => `<i class="p${k % 3}" style="left:${(3 + (k * 53) % 94)}%;animation-duration:${(9 + (k * 7) % 8)}s;animation-delay:-${(k * 1.7).toFixed(1)}s"></i>`).join("")}</div>
+        <div class="tshine" aria-hidden="true"></div>
+        <svg class="tdiya l" viewBox="-6 -5 22 22" aria-hidden="true"><use href="#i-diya"/></svg><svg class="tdiya r" viewBox="-6 -5 22 22" aria-hidden="true"><use href="#i-diya"/></svg>
       </div>
-      ${photos.length > 12 ? `<p class="tcount" aria-live="polite"><span>1</span> / ${photos.length}</p>`
-        : photos.length > 1 ? `<div class="tdots">${photos.map((_, i) => `<button data-ti="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}`;
+      ${photos.length > 1 ? `<p class="tcount"><span>1</span> / ${photos.length}</p>` : ""}`;
     box.dataset.i = "0";
-    let x0 = null;
-    box.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
-    box.ontouchend = (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { showSlide(+box.dataset.i + (dx < 0 ? 1 : -1)); restart(); } };
-    box.onclick = (e) => {
-      const b = e.target.closest("[data-t],[data-ti]"); if (!b) return;
-      showSlide(b.dataset.ti != null ? +b.dataset.ti : +box.dataset.i + +b.dataset.t); restart();
-    };
   }
   box.hidden = false;
   function showSlide(i) {
     const slides = box.querySelectorAll(".tslide"), n = slides.length;
     i = ((i % n) + n) % n; box.dataset.i = String(i);
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    box.querySelector(".tshine")?.classList.remove("go"); void box.offsetWidth; box.querySelector(".tshine")?.classList.add("go");
     box.querySelectorAll(".tdots button").forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
     const c = box.querySelector(".tcount span"); if (c) c.textContent = String(i + 1);
   }
-  function restart() { clearInterval(tributeTimer); if (photos.length > 1) tributeTimer = setInterval(() => { if (!document.hidden) showSlide(+box.dataset.i + 1); }, (feat.photoSeconds || 6) * 1000); }
+  function restart() { clearInterval(tributeTimer); if (photos.length > 1) tributeTimer = setInterval(() => { if (!document.hidden) showSlide(+box.dataset.i + 1); }, (feat.photoSeconds || 5) * 1000); }
   restart();
 }
 
