@@ -151,6 +151,7 @@ body[data-look=pelli] .pill.soft{background:rgb(255 255 255/.14)}
 .tribute .tnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgb(0 0 0/.35);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
 .tribute .tnav.prev{left:10px}.tribute .tnav.next{right:10px}
 .tribute .tnav svg{width:20px;height:20px}
+.tribute .tcount{text-align:center;margin:10px 0 0;color:var(--muted);font:600 14px/1 var(--sans);letter-spacing:.04em}
 .tribute .tdots{display:flex;justify-content:center;gap:7px;margin:12px 0 2px;flex-wrap:wrap}
 .tribute .tdots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
 .tribute .tdots button[aria-current=true]{background:#b8860b;width:22px;border-radius:5px}
@@ -734,7 +735,8 @@ function renderTribute(feat, ev) {
           ${p.caption ? `<figcaption class="tcap">${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}
         ${photos.length > 1 ? `<button class="tnav prev" data-t="-1" aria-label="Previous photo">${ico("left")}</button><button class="tnav next" data-t="1" aria-label="Next photo">${ico("right")}</button>` : ""}
       </div>
-      ${photos.length > 1 ? `<div class="tdots">${photos.map((_, i) => `<button data-ti="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}`;
+      ${photos.length > 12 ? `<p class="tcount" aria-live="polite"><span>1</span> / ${photos.length}</p>`
+        : photos.length > 1 ? `<div class="tdots">${photos.map((_, i) => `<button data-ti="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"></button>`).join("")}</div>` : ""}`;
     box.dataset.i = "0";
     let x0 = null;
     box.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
@@ -750,6 +752,7 @@ function renderTribute(feat, ev) {
     i = ((i % n) + n) % n; box.dataset.i = String(i);
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
     box.querySelectorAll(".tdots button").forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+    const c = box.querySelector(".tcount span"); if (c) c.textContent = String(i + 1);
   }
   function restart() { clearInterval(tributeTimer); if (photos.length > 1) tributeTimer = setInterval(() => { if (!document.hidden) showSlide(+box.dataset.i + 1); }, (feat.photoSeconds || 6) * 1000); }
   restart();
